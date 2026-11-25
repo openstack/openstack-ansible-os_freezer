@@ -63,6 +63,7 @@ uwsgi_freezer_services: |-
 
 _freezer_api_core_files:
   - tmp_f: "/tmp/freezer-paste.ini"
-    target_f: "{{ freezer_etc_dir }}/freezer-paste.ini"
+    target_f: "{{ freezer_api_bin | dirname }}/etc/freezer/freezer-paste.ini"
+    target_f_override: "{{ freezer_etc_dir }}/freezer-paste.ini"
     config_overrides: "{{ freezer_paste_ini_overrides }}"
     config_type: "ini"

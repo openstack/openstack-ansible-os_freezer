@@ -29,6 +29,12 @@
     createhome: true
     home: "{{ freezer_system_home_folder }}"
 
+# TODO(noonedeadpunk): Drop that after upgrade to 2027.1
+- name: Check if freezer_etc_dir is a symlink
+  ansible.builtin.stat:
+    path: "{{ freezer_etc_dir }}"
+  register: _freezer_etc_dir_stat
+
 - name: Create freezer dirs
   ansible.builtin.file:
     path: "{{ item.path | default(omit) }}"
@@ -39,26 +45,16 @@
     group: "{{ item.group | default(freezer_system_group_name) }}"
     mode: "{{ item.mode | default('0755') }}"
     force: "{{ item.force | default(omit) }}"
-  vars:
-    _freezer_bin: |-
-      {% set _bin_path = '' %}
-      {% if freezer_services['freezer-api']['group'] in group_names %}
-      {%   set _bin_path = freezer_api_bin %}
-      {% endif %}
-      {% if freezer_services['freezer-scheduler']['group'] in group_names %}
-      {%   set _bin_path = freezer_scheduler_bin %}
-      {% endif %}
-      {{ _bin_path }}
   when:
     - item.condition | default(true)
   with_items:
+    - path: "{{ freezer_etc_dir }}"
+      state: absent
+      condition: "{{ _freezer_etc_dir_stat.stat.islnk | default(false) }}"
     - path: "/openstack"
       mode: "0755"
       owner: "root"
       group: "root"
-    - dest: "{{ freezer_etc_dir }}"
-      src: "{{ _freezer_bin | dirname | regex_replace('^/', '../') }}{{ freezer_etc_dir }}"
-      state: link
-      force: true
+    - path: "{{ freezer_etc_dir }}"
     - path: "{{ freezer_scheduler_jobs_dir }}"
       condition: "{{ freezer_services['freezer-scheduler']['group'] in group_names }}"

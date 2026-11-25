@@ -72,7 +72,7 @@
       ansible.builtin.command: "cp {{ item.target_f }} {{ item.target_f }}.original"
       args:
         creates: "{{ item.target_f }}.original"
-      with_items: "{{ freezer_api_core_files }}"
+      with_items: "{{ freezer_api_core_files | rejectattr('target_f_override', 'defined') }}"
 
     - name: Fetch override files
       ansible.builtin.fetch:
